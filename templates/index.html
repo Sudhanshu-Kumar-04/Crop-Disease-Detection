@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crop Disease Detector</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; background:#0f1117; color:#e6e6e6; margin:0; }
+    .container { max-width: 900px; margin: 40px auto; padding: 24px; background:#151a23; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+    h1 { margin-top: 0; font-size: 28px; }
+    form { border: 1px dashed #394150; padding: 20px; border-radius: 12px; text-align:center; }
+    input[type=file] { margin: 10px auto; display:block; }
+    .btn { background:#4f46e5; color:white; border:none; padding:10px 16px; border-radius: 10px; cursor:pointer; font-weight:600; }
+    .row { display:flex; gap:24px; margin-top:24px; flex-wrap:wrap; }
+    .card { flex:1; min-width:260px; background:#0b0f16; padding: 16px; border-radius: 12px; }
+    img { max-width:100%; border-radius:12px; }
+    table { width:100%; border-collapse:collapse; margin-top: 10px;}
+    th, td { padding:8px 10px; border-bottom:1px solid #2a3140; text-align:left; }
+    .prob { text-align:right; }
+    .muted { color:#9aa4b2; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌾 Crop Disease Detector</h1>
+    <p class="muted">Upload a leaf image to get predictions from your trained model.</p>
+
+    <!-- Upload Form -->
+    <form method="POST" action="/predict" enctype="multipart/form-data">
+        <label>Select Leaf Image:</label><br>
+        <input type="file" name="file" accept="image/*" required />
+        <br><br>
+        <button type="submit" class="btn">Predict</button>
+    </form>
+
+    <!-- Prediction Results -->
+    {% if top_class %}
+      <div class="row">
+        
+        <!-- Uploaded image -->
+        <div class="card">
+          <h3>Uploaded Image</h3>
+          {% if file_url %}
+            <img src="{{ file_url }}" alt="uploaded">
+          {% else %}
+            <p class="muted">Image preview not available</p>
+          {% endif %}
+        </div>
+
+        <!-- Prediction -->
+        <div class="card">
+          <h3>Prediction</h3>
+          <p><strong>Top Class:</strong> {{ top_class }}</p>
+          <p><strong>Confidence:</strong> {{ '{:.2%}'.format(top_prob) }}</p>
+
+          <h4>Top-5 Probabilities</h4>
+          <table>
+            <thead>
+              <tr>
+                <th>Class</th>
+                <th class="prob">Probability</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c, p in top5 %}
+                <tr>
+                  <td>{{ c }}</td>
+                  <td class="prob">{{ '{:.2%}'.format(p) }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Disease Information -->
+      <div class="card" style="margin-top:24px;">
+        <h3>Disease Details</h3>
+        {% if disease_info %}
+          <p><strong>Name:</strong> {{ disease_info.disease }}</p>
+          <p><strong>Description:</strong> {{ disease_info.description }}</p>
+
+          <h4>Treatments:</h4>
+          <ul>
+            {% for t in disease_info.treatment %}
+              <li>{{ t }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p>No details found.</p>
+        {% endif %}
+      </div>
+
+    {% endif %}
+
+    <p class="muted" style="margin-top:24px">
+      Ensure <code>crop_disease_model.keras</code> + <code>class_names.pkl</code> remain in the same folder as <code>app.py</code>.
+    </p>
+  </div>
+</body>
+</html>
+
